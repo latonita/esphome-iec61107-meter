@@ -1,0 +1,43 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ESPHome ${{ matrix.esphome }} / ${{ matrix.log_level }}
+    runs-on: ubuntu-latest
+    # The beta column is an early warning only; it never blocks a PR.
+    continue-on-error: ${{ matrix.esphome == 'beta' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        esphome: [pinned, beta]
+        log_level: [DEBUG, VERY_VERBOSE]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ESPHome
+        run: |
+          if [ "${{ matrix.esphome }}" = beta ]; then
+            pip install --pre esphome
+          else
+            pip install -r requirements-ci.txt
+          fi
+          esphome version
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ matrix.esphome }}-${{ hashFiles('requirements-ci.txt') }}
+          restore-keys: platformio-${{ matrix.esphome }}-
+
+      - name: Compile
+        run: esphome -s log_level ${{ matrix.log_level }} compile tests/test.esp32-idf.yaml

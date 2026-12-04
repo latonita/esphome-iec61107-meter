@@ -1,0 +1,77 @@
+# Compile-only test config used by CI (.github/workflows/build.yml).
+# Not meant to be flashed. Log level is passed with: esphome -s log_level <LEVEL> compile ...
+substitutions:
+  log_level: DEBUG
+
+esphome:
+  name: iec61107-test
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+  level: ${log_level}
+  baud_rate: 0
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [iec61107]
+
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+
+time:
+  - platform: ds1307
+    id: meter_time
+
+uart:
+  id: meter_uart
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+  baud_rate: 300
+  data_bits: 7
+  parity: EVEN
+  stop_bits: 1
+
+iec61107:
+  id: meter
+  address: "123"
+  update_interval: 30s
+  receive_timeout: 3000ms
+  delay_between_requests: 50ms
+  baud_rate_handshake: 300
+  reboot_after_failure: 3
+  time_id: meter_time
+  programming_mode: true
+  password: "00000000"
+  crc_method: XOR
+  flow_control_pin: GPIO4
+  on_measurement_start:
+    - logger.log: start
+  on_measurement_end:
+    - logger.log: end
+  on_measurement_error:
+    - logger.log: error
+
+sensor:
+  - platform: iec61107
+    name: "Energy"
+    obis_code: "ET0PE()"
+    index: 2
+    sub_index: 1
+  - platform: iec61107
+    name: "Energy dotted"
+    obis_code: "1.8.0"
+  - platform: iec61107
+    name: "Energy full OBIS"
+    obis_code: "1-0:1.8.0*255()"
+
+text_sensor:
+  - platform: iec61107
+    name: "Serial"
+    obis_code: "SNUMB()"
