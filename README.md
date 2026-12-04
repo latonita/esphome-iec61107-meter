@@ -14,6 +14,8 @@
 
 # ESPHome компонент для считывания показаний со счетчиков электроэнергии ГОСТ МЭК/IEC 61107-2011 (type C) через оптопорт или RS-485
 
+[![Build](https://github.com/latonita/esphome-iec61107-meter/actions/workflows/build.yml/badge.svg)](https://github.com/latonita/esphome-iec61107-meter/actions/workflows/build.yml)
+
 * [1. Назначение](#1-назначение)
 * [2. Отказ от ответственности](#2-отказ-от-ответственности)
 * [3. Функции](#3-функции)

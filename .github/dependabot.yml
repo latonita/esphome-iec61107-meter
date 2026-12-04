@@ -1,0 +1,8 @@
+# Checks PyPI daily for a new ESPHome release and opens a PR bumping
+# requirements-ci.txt. That PR runs the build workflow against the new version.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: daily
